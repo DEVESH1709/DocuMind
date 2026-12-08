@@ -3,6 +3,7 @@ from fastapi.responses import FileResponse
 from utils import get_current_user, Settings
 import shutil
 import os
+import re
 from groq import Groq
 from tempfile import NamedTemporaryFile
 from pypdf import PdfReader
@@ -23,6 +24,16 @@ if os.path.exists(ffmpeg_dir):
     print(f"Injected FFmpeg path: {ffmpeg_dir}")
 
 groq_client = Groq(api_key=settings.GROQ_API_KEY) if getattr(settings, 'GROQ_API_KEY', None) else None
+
+def clean_preview_text(text: str, limit: int = 300) -> str:
+    """Strip non-ASCII/PUA icon glyphs and collapse whitespace for clean UI snippets."""
+    if not text:
+        return ""
+    cleaned = re.sub(r"[\uE000-\uF8FF\uFFFD\x00-\x08\x0B\x0C\x0E-\x1F\x7F¶▯■□▪▫●○◆◇★☆♦♣♠♥]", " ", text)
+    cleaned = re.sub(r"[^\x20-\x7E\n]", " ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned[:limit] + ("..." if len(cleaned) > limit else "")
+
 
 @router.get("/media/{filename}")
 async def get_media(filename: str):
@@ -103,11 +114,11 @@ async def upload_files(request : Request, files: List[UploadFile] = File(...), u
                         full_text += text + "\n"
                 
                 transcription_text = full_text
-                summary = f"PDF Content Preview: {full_text[:300]}..."
+                summary = f"PDF Content Preview: {clean_preview_text(full_text, 300)}"
             elif ext == '.txt':
                 with open(tmp_path, 'r', encoding='utf-8') as f:
                     transcription_text = f.read()
-                summary = f"Text Content Preview: {transcription_text[:300]}..."
+                summary = f"Text Content Preview: {clean_preview_text(transcription_text, 300)}"
             else:
                  summary = "Unsupported file type for auto-processing."
 

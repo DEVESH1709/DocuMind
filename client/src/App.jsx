@@ -234,11 +234,10 @@ function App() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      activeTab === tab.id
-                        ? 'bg-[#161f33] text-blue-400 border border-blue-500/30'
-                        : 'text-[#9aa8c7] hover:text-[#f0f4ff]'
-                    }`}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${activeTab === tab.id
+                      ? 'bg-[#161f33] text-blue-400 border border-blue-500/30'
+                      : 'text-[#9aa8c7] hover:text-[#f0f4ff]'
+                      }`}
                   >
                     <TabIcon size={12} className="shrink-0" />
                     <span className="hidden sm:inline">{tab.label}</span>
@@ -268,7 +267,7 @@ function App() {
         </div>
       </header>
 
-      <main className="flex-1 min-h-0 w-full max-w-[1600px] mx-auto px-3 sm:px-5 relative z-10 flex flex-col overflow-hidden">
+      <main className="flex-1 min-h-0 w-full max-w-[1600px] mx-auto px-3 sm:px-5 relative z-10 flex flex-col overflow-y-auto lg:overflow-hidden">
         {activeTab === 'history' && (
           <div className="flex-1 min-h-0 py-4 overflow-y-auto">
             <HistoryView
@@ -371,27 +370,33 @@ function App() {
                 </div>
 
                 {showMobileFiles && (
-                  <div className="lg:hidden mb-3 p-3.5 rounded-2xl border-shining-dark-blue space-y-3.5 max-h-[360px] overflow-y-auto animate-in fade-in duration-200 shrink-0" style={{ background: '#0b101d' }}>
-                    <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                      <span className="text-xs font-bold text-[#f0f4ff]">Files & Upload</span>
-                      <button type="button" onClick={() => setShowMobileFiles(false)} className="text-[11px] font-semibold text-[#8899bb] hover:text-[#f0f4ff] cursor-pointer">✕</button>
+                  <div className="lg:hidden fixed inset-x-0 top-14 bottom-0 z-40 p-3.5 bg-[#080c14]/95 backdrop-blur-xl flex flex-col animate-in fade-in duration-200">
+                    <div className="flex-1 min-h-0 rounded-2xl border-shining-dark-blue flex flex-col overflow-hidden" style={{ background: '#0b101d' }}>
+                      <div className="px-4 py-3 flex items-center justify-between border-b border-white/10 shrink-0" style={{ background: 'rgba(8,12,20,0.6)' }}>
+                        <span className="text-xs font-bold text-[#f0f4ff]">Knowledge Base & Upload</span>
+                        <button type="button" onClick={() => setShowMobileFiles(false)} className="px-2 py-1 rounded-lg text-[11px] font-semibold text-[#9aa8c7] hover:text-[#f0f4ff] hover:bg-white/10 cursor-pointer">
+                          ✕ Close
+                        </button>
+                      </div>
+                      <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+                        {!isDemoMode && (
+                          <FileUploader token={token} onUploadSuccess={(f) => { handleUploadSuccess(f); setShowMobileFiles(false); }} />
+                        )}
+                        <DocumentLibrary
+                          files={files}
+                          loading={loadingFiles}
+                          onDelete={handleDeleteFile}
+                          onSelectMedia={(file) => { handleSelectMedia(file); setShowMobileFiles(false); }}
+                          onInspectFile={(file) => { setInspectedFile(file); setShowMobileFiles(false); }}
+                          activeMediaId={activeMedia?._id || activeMedia?.id}
+                        />
+                      </div>
                     </div>
-                    {!isDemoMode && (
-                      <FileUploader token={token} onUploadSuccess={(f) => { handleUploadSuccess(f); setShowMobileFiles(false); }} />
-                    )}
-                    <DocumentLibrary
-                      files={files}
-                      loading={loadingFiles}
-                      onDelete={handleDeleteFile}
-                      onSelectMedia={(file) => { handleSelectMedia(file); setShowMobileFiles(false); }}
-                      onInspectFile={(file) => { setInspectedFile(file); setShowMobileFiles(false); }}
-                      activeMediaId={activeMedia?._id || activeMedia?.id}
-                    />
                   </div>
                 )}
 
                 {activeMedia && (
-                  <div className="lg:hidden mb-2.5 p-3 rounded-xl border border-white/10 flex flex-col gap-2 shrink-0" style={{ background: '#0f1624' }}>
+                  <div className="lg:hidden mb-2.5 p-2.5 rounded-xl border border-white/10 flex flex-col gap-1.5 shrink-0" style={{ background: '#0f1624' }}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 min-w-0 pr-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse shrink-0" />
@@ -408,7 +413,7 @@ function App() {
                   </div>
                 )}
 
-                <div className="flex-1 min-h-0 flex flex-col h-full">
+                <div className="flex-1 min-h-[380px] lg:min-h-0 flex flex-col">
                   <Chatbot
                     token={token}
                     isDemoMode={isDemoMode}
@@ -417,7 +422,6 @@ function App() {
                     onTimestampClick={handleTimestampClick}
                     onCitationClick={handleCitationClick}
                     files={files}
-                    onOpenSidebar={() => setShowMobileFiles(!showMobileFiles)}
                     desktopSidebarOpen={desktopSidebarOpen}
                     onToggleDesktopSidebar={() => setDesktopSidebarOpen(!desktopSidebarOpen)}
                   />
